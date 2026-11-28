@@ -30,10 +30,10 @@ export const HEARTS = 3;
 
 /** The farmer, forever a few metres behind: clean running opens the gap, trouble closes it. */
 export const FARMER = {
-  startGapM: 24,
-  maxGapM: 30,
+  startGapM: 15,
+  maxGapM: 17,
   /** Metres of gap regained per second of unhurt running. */
-  recoverPerSecond: 0.5,
+  recoverPerSecond: 0.35,
   /** Metres lost when the turkey stumbles into an obstacle, and when a knife connects. */
   stumbleCostM: 8,
   knifeCostM: 5,

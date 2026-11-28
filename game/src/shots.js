@@ -11,7 +11,7 @@ import {
 import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
 const START_STEPS = 4 / STEP;
-const PLAY_SECONDS = 15;
+const PLAY_SECONDS = 19;
 const END_LIMIT_SECONDS = 240;
 
 /** The control the autopilot asks for this step, given the hazards ahead (pickups ignored). */
