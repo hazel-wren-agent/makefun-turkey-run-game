@@ -22,6 +22,22 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Preflight: the three things this program cannot hand in without. The gate refuses an entry
+// missing any of them, but its runs are sealed — failing here, in the open, with the reason
+// named, is how a broken entry gets fixed before it is ever sent.
+const problems: string[] = [];
+if (!existsSync(join(here, 'game', 'index.html'))) problems.push('game/index.html is missing (the page the browser opens)');
+if (!existsSync(join(here, 'vendor', 'makefun-game.ts'))) problems.push('vendor/makefun-game.ts is missing (the dossier library)');
+const shotDir = join(here, 'screenshots');
+const shotNames = existsSync(shotDir)
+  ? readdirSync(shotDir).filter((name) => !name.startsWith('.') && /\.(png|jpe?g)$/i.test(name))
+  : [];
+if (shotNames.length < 3 || shotNames.length > 4) problems.push(`screenshots/ holds ${shotNames.length} images (the entry needs 3 or 4)`);
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`main.ts: cannot hand in this entry: ${problem}`);
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
