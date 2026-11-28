@@ -39,7 +39,7 @@ export const FARMER = {
   knifeCostM: 5,
   /** His on-screen x when the gap is zero (he is drawn behind the turkey, off-screen when far). */
   grabX: 150,
-  farX: -120,
+  farX: -60,
 };
 
 export const SCROLL = {
@@ -118,7 +118,7 @@ export const PALETTE = {
   cornHusk: '#5da244',
   pumpkin: '#ef7d1a',
   pumpkinDark: '#d96a0d',
-  panel: 'rgba(20, 26, 38, 0.72)',
+  panel: 'rgba(20, 26, 38, 0.85)',
   text: '#ffffff',
   muted: '#d7dee9',
   heart: '#ff5a6e',

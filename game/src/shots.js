@@ -72,7 +72,22 @@ export function stageShot(name, world) {
       world.reset();
       for (let i = 0; i < Math.floor(9 / STEP); i += 1) world.step(STEP, pilotControl(world.state, true), false);
     }
-    return { screen: SCREEN_PLAY, best: world.state.score };
+    // Hold the frame a few seconds longer if needed, until the shot is rich: a ground hazard
+    // in mid-field and company on the field, so the still shows the game being played.
+    const rich = () => {
+      let groundHazard = false;
+      let onField = 0;
+      for (const ob of world.state.obstacles) {
+        if (ob.done || ob.passed) continue;
+        onField += 1;
+        if ((ob.kind === KIND_HAY || ob.kind === KIND_FENCE || ob.kind === KIND_OVEN) && ob.x > 480 && ob.x < 1150) groundHazard = true;
+      }
+      return groundHazard && onField >= 2;
+    };
+    for (let i = 0; i < Math.floor(7 / STEP) && world.state.status === 'running' && !rich(); i += 1) {
+      world.step(STEP, pilotControl(world.state, true), false);
+    }
+    return { screen: SCREEN_PLAY, best: Math.floor(world.state.score) };
   }
   // end: the sharp pilot runs well past halfway, then tires and stops reacting.
   const limit = Math.floor(END_LIMIT_SECONDS / STEP);
@@ -82,5 +97,5 @@ export function stageShot(name, world) {
     events = world.step(STEP, tired ? { jumpPressed: false, duck: false } : pilotControl(world.state, true), false);
     if (events & (EVENT_CAUGHT | EVENT_ESCAPED)) break;
   }
-  return { screen: SCREEN_OVER, best: world.state.score };
+  return { screen: SCREEN_OVER, best: Math.floor(world.state.score) };
 }

@@ -519,22 +519,19 @@ export function createRenderer(canvas) {
       ctx.stroke();
     }
 
-    // Tail fan: five feathers fanned behind, autumn colours.
+    // Tail fan: five feathers fanned up and back, autumn colours.
     const tailBaseX = bodyX - 34;
     const tailBaseY = bodyY - 2;
-    const fan = ducking ? 0.5 : 1;
+    const fan = ducking ? 0.55 : 1;
     for (let i = 0; i < 5; i += 1) {
-      const angle = (-2.2 + i * 0.42) * fan - 0.4;
-      const len = 44 - Math.abs(i - 2) * 4;
-      const fx = tailBaseX + Math.cos(angle + Math.PI) * len * 0.4;
-      const fy = tailBaseY + Math.sin(angle) * len * 0.55 - 8;
+      const angle = (0.35 + i * 0.3) * fan;
+      const len = 46 - Math.abs(i - 2) * 4;
       ctx.save();
       ctx.translate(tailBaseX, tailBaseY);
-      ctx.rotate(angle * 0.7);
-      ellipse(-len / 2, 0, len / 2, 9, [PALETTE.tailA, PALETTE.tailB, PALETTE.tailC, PALETTE.tailB, PALETTE.tailA][i]);
-      ellipse(-len + 5, 0, 7, 6, PALETTE.turkeyDark);
+      ctx.rotate(angle);
+      ellipse(-len / 2, 0, len / 2, 9.5, [PALETTE.tailA, PALETTE.tailB, PALETTE.tailC, PALETTE.tailB, PALETTE.tailA][i]);
+      ellipse(-len + 6, 0, 7, 6, PALETTE.turkeyDark);
       ctx.restore();
-      void fx; void fy;
     }
 
     // Body.
@@ -545,13 +542,16 @@ export function createRenderer(canvas) {
       ctx.translate(-bodyX, -bodyY);
     }
     ellipse(bodyX, bodyY, 42, ducking ? 20 : 27, PALETTE.turkeyBody);
-    ellipse(bodyX + 6, bodyY + 8, 30, 16, PALETTE.turkeyDark);
-    // Wing: flaps hard when airborne, folds at rest.
+    ctx.globalAlpha = 0.5;
+    ellipse(bodyX + 8, bodyY + 11, 24, 11, PALETTE.turkeyDark);
+    ctx.globalAlpha = 1;
+    // Wing: flaps hard when airborne, folds along the back at rest.
     const flap = t.grounded ? Math.sin(state.time * 3) * 0.08 : Math.sin(state.time * 26) * 0.5;
     ctx.save();
-    ctx.translate(bodyX - 2, bodyY - 4);
-    ctx.rotate(0.35 + flap);
-    ellipse(0, 8, 24, 11, PALETTE.tailB);
+    ctx.translate(bodyX - 4, bodyY - 2);
+    ctx.rotate(0.3 + flap);
+    ellipse(-2, 6, 21, 10, PALETTE.tailA);
+    ellipse(-8, 8, 10, 6, PALETTE.tailC);
     ctx.restore();
     ctx.restore();
 
@@ -625,8 +625,7 @@ export function createRenderer(canvas) {
     ctx.fill();
     text('SCORE', 32, 38, 17, PALETTE.muted, 'left', 800);
     text(String(Math.floor(state.score)).padStart(6, '0'), 32, 70, 34, PALETTE.text, 'left', 900);
-    text(`BEST ${Math.max(best, Math.floor(state.score))}`, 190, 38, 15, PALETTE.muted, 'left', 700);
-
+    text(`BEST ${Math.floor(Math.max(best, state.score))}`, 190, 38, 15, PALETTE.muted, 'left', 700);
     // Distance progress, top centre: the road to the forest.
     const barX = 330;
     const barW = 560;
@@ -645,16 +644,19 @@ export function createRenderer(canvas) {
     text(`${Math.floor(state.distanceM)} m`, barX, 76, 24, PALETTE.text, 'left', 900);
     text(`FOREST ${ESCAPE_M} m`, barX + barW, 76, 17, PALETTE.muted, 'right', 800);
 
-    // Hearts and the farmer meter, top right.
-    for (let i = 0; i < HEARTS; i += 1) heart(1122 + i * 46, 44, 17, i < state.hearts);
-    text('FARMER', 1032, 84, 15, PALETTE.muted, 'left', 800);
+    // Hearts and the farmer meter, top right, on their own panel.
+    rr(1008, 14, 256, 86, 12);
+    ctx.fillStyle = PALETTE.panel;
+    ctx.fill();
+    for (let i = 0; i < HEARTS; i += 1) heart(1046 + i * 46, 44, 17, i < state.hearts);
+    text('FARMER', 1024, 84, 15, PALETTE.muted, 'left', 800);
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    rr(1112, 76, 150, 13, 6);
+    rr(1104, 76, 146, 13, 6);
     ctx.fill();
     const gapFrac = state.farmerGapM / FARMER.maxGapM;
     ctx.fillStyle = gapFrac < 0.3 ? '#ff5a4e' : gapFrac < 0.6 ? '#ffb03a' : '#7ec850';
     if (gapFrac > 0) {
-      rr(1112, 76, Math.max(13, 150 * gapFrac), 13, 6);
+      rr(1104, 76, Math.max(13, 146 * gapFrac), 13, 6);
       ctx.fill();
     }
   }
